@@ -39,9 +39,11 @@ export class UsersService {
   }
   async findAll(
     userQueryDto: UserQueryDto,
+    email?: string,
   ): Promise<PaginatedResponse<UserResponseDto>> {
     try {
       console.log('Received query:', userQueryDto);
+      console.log('Received query email:', email);
       const [users, total] = await this.userRepository.findAndCount({
         skip: userQueryDto.skip,
         take: userQueryDto.limit,

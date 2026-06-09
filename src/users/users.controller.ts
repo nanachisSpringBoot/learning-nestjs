@@ -69,10 +69,17 @@ export class UsersController {
     type: String,
     description: 'search by name',
   })
+  @ApiQuery({
+    name: 'email',
+    required: false,
+    type: String,
+    description: 'search by email',
+  })
   findAll(
     @Query() userQueryDto: UserQueryDto,
+    @Param('email') email?: string,
   ): Promise<PaginatedResponse<UserResponseDto>> {
-    return this.usersService.findAll(userQueryDto);
+    return this.usersService.findAll(userQueryDto, email);
   }
 
   @Get(':id')

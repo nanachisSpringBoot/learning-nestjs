@@ -13,7 +13,7 @@ async function bootstrap() {
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true, // strip unknown properties from DTOs
-      forbidNonWhitelisted: true,
+      forbidNonWhitelisted: false, // allow unknown properties but strip them
       transform: true, // auto-transform types (string → number etc.)
     }),
   );
