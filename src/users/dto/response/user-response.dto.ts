@@ -4,6 +4,7 @@ export class UserResponseDto {
   id: number;
   name: string;
   email: string;
+  role: { id: number; name: string } | null;
   isActive: boolean;
   createdAt: Date;
   updatedAt: Date;
@@ -12,6 +13,7 @@ export class UserResponseDto {
     this.id = user.id;
     this.name = user.name;
     this.email = user.email;
+    this.role = user.role ? { id: user.role.id, name: user.role.name } : null;
     this.isActive = user.isActive;
     this.createdAt = user.createdAt;
     this.updatedAt = user.updatedAt;

@@ -13,7 +13,15 @@ export class HttpExceptionFilter implements ExceptionFilter {
     const ctx = host.switchToHttp();
     const response = ctx.getResponse<Response>();
     const status = exception.getStatus();
-    const message = exception.message;
+    const res = exception.getResponse();
+
+    const resObj = res as Record<string, unknown>;
+    const message =
+      typeof res === 'object' && res !== null && 'message' in res
+        ? Array.isArray(resObj['message'])
+          ? (resObj['message'] as string[]).join(', ')
+          : String(resObj['message'])
+        : exception.message;
 
     response.status(status).json(ApiResponse.error(status, message));
   }

@@ -5,6 +5,7 @@ import { ValidationPipe } from '@nestjs/common';
 import * as os from 'os';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { HttpExceptionFilter } from './common/filters/http-exception.filter';
+import { SeedService } from './seed/seed.service';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -12,16 +13,15 @@ async function bootstrap() {
 
   app.useGlobalPipes(
     new ValidationPipe({
-      whitelist: true, // strip unknown properties from DTOs
-      forbidNonWhitelisted: false, // allow unknown properties but strip them
-      transform: true, // auto-transform types (string → number etc.)
+      whitelist: true,
+      forbidNonWhitelisted: false,
+      transform: true,
     }),
   );
   app.useGlobalFilters(new HttpExceptionFilter());
 
   app.setGlobalPrefix('api/v1');
 
-  // ✅ Swagger setup
   const swaggerConfig = new DocumentBuilder()
     .setTitle('Learning NestJS API')
     .setDescription('NestJS REST API documentation')
@@ -40,13 +40,11 @@ async function bootstrap() {
 
   const document = SwaggerModule.createDocument(app, swaggerConfig);
   SwaggerModule.setup('api/docs', app, document, {
-    swaggerOptions: {
-      persistAuthorization: true, // keep token after page refresh
-    },
+    swaggerOptions: { persistAuthorization: true },
   });
+
   const port = config.get<number>('app.port') ?? 3000;
   const env = config.get<string>('app.env') ?? 'development';
-
   const isDev = env === 'development';
   const host = isDev ? 'localhost' : '0.0.0.0';
   const displayHost = isDev ? 'localhost' : getLocalIP();
@@ -54,7 +52,11 @@ async function bootstrap() {
   await app.listen(port, host);
   console.log(`🚀 App running on http://${displayHost}:${port}/api/v1`);
   console.log(`📚 Swagger docs on http://${displayHost}:${port}/api/docs`);
+
+  // Run after listen so the Express router is fully populated
+  await app.get(SeedService).seed();
 }
+
 function getLocalIP(): string {
   const interfaces = os.networkInterfaces();
   for (const name of Object.keys(interfaces)) {
